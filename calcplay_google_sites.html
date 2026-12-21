@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CalcPlay — Calculator & Game Hub</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d33;--panel2:#1c2945;--ink:#f3f6ff;--muted:#aab6d3;--accent:#7c9cff;--green:#54d6a0;--line:#2b395a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#1c2b50 0,transparent 35%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:26px 18px 48px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#7897ff,#8d62e8);display:grid;place-items:center;font-size:23px;font-weight:800}.brand h1{font-size:20px;margin:0}.brand p{margin:0;color:var(--muted);font-size:12px}
+main{display:grid;grid-template-columns:minmax(280px,410px) 1fr;gap:20px;align-items:start}.panel{background:rgba(21,29,51,.94);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 16px 50px #0003}.eyebrow{color:var(--green);font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800}.screen{background:#09101e;border:1px solid #263552;border-radius:14px;padding:15px;margin:13px 0 14px;min-height:83px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}.expr{color:#9aa9c9;text-align:right;min-height:22px;font-size:13px;overflow-wrap:anywhere}.display{font-size:32px;text-align:right;font-weight:650;overflow-wrap:anywhere;line-height:1.25}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.key{border:1px solid #304064;background:#202d49;color:var(--ink);border-radius:12px;min-height:51px;font-size:18px;font-weight:650;cursor:pointer}.key:hover{filter:brightness(1.18)}.key:active{transform:scale(.98)}.op{color:#b9c8ff;background:#293b65}.clear{color:#ffb6bd;background:#482b43}.equals{background:linear-gradient(135deg,#648aff,#8c68e8);border:0}.second{background:linear-gradient(135deg,#176e58,#239b78);border:0;color:white}.wide{grid-column:span 2}.hint{color:var(--muted);font-size:12px;margin:13px 2px 0}.right h2{margin:4px 0 7px;font-size:24px}.right p{color:var(--muted);margin:0 0 18px}.locked{display:grid;place-items:center;min-height:320px;text-align:center;border:1px dashed #405276;border-radius:17px;padding:24px;background:#101a2d}.lockicon{font-size:38px;margin-bottom:8px}.locked h3{margin:0 0 5px}.locked p{max-width:390px;font-size:13px}.codebox{display:flex;gap:8px;max-width:390px;width:100%;margin:8px auto}.codebox input,.search{min-width:0;width:100%;border:1px solid #3a4a6d;background:#0c1426;color:white;border-radius:11px;padding:12px;font:inherit;outline:none}.codebox input:focus,.search:focus{border-color:var(--accent)}button{font:inherit}.primary{background:#7897ff;color:#071126;border:0;border-radius:11px;padding:11px 15px;font-weight:800;cursor:pointer}.message{min-height:21px;color:#ffb6bd;font-size:12px;margin-top:6px}.library{display:none}.library.show{display:block}.topline{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.topline h2{margin:0}.search{max-width:260px}.categories{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}.chip{border:1px solid #3a4a6d;background:#17233b;color:#c8d3ed;padding:7px 11px;border-radius:99px;cursor:pointer;font-size:12px}.chip.active{background:#dce5ff;color:#10182c;border-color:#dce5ff}.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.game{border:1px solid #2d3b5b;background:#192640;border-radius:14px;padding:13px;display:flex;gap:11px;align-items:center;min-width:0}.game .emoji{font-size:25px}.game strong{display:block;font-size:13px}.game small{display:block;color:var(--muted);font-size:11px}.game a{color:inherit;text-decoration:none;flex:1;min-width:0}.game a:hover strong{color:#a9bcff}.external{margin-top:19px;padding-top:16px;border-top:1px solid var(--line)}.external h3{font-size:15px;margin:0 0 9px}.portals{display:flex;flex-wrap:wrap;gap:8px}.portal{color:#dbe4ff;text-decoration:none;border:1px solid #3a4a6d;background:#17233b;padding:8px 11px;border-radius:10px;font-size:12px}.portal:hover{border-color:#8aa5ff}.foot{color:#8190b2;font-size:11px;margin-top:17px}.notice{font-size:11px;color:#94a4c7;margin-top:12px}
+@media(max-width:760px){main{grid-template-columns:1fr}.wrap{padding:17px 12px 35px}.panel{padding:16px}.games{grid-template-columns:1fr}.right h2{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand"><div class="logo">C</div><div><h1>CalcPlay</h1><p>Calculator first. Game hub when you unlock it.</p></div></header>
+<main>
+<section class="panel">
+<div class="eyebrow">Scientific-ish calculator</div>
+<div class="screen" aria-live="polite"><div class="expr" id="expr"></div><div class="display" id="display">0</div></div>
+<div class="keys" id="keys">
+<button class="key clear" data-action="clear">AC</button><button class="key" data-action="back">⌫</button><button class="key op" data-value="%">%</button><button class="key op" data-value="/">÷</button>
+<button class="key" data-value="7">7</button><button class="key" data-value="8">8</button><button class="key" data-value="9">9</button><button class="key op" data-value="*">×</button>
+<button class="key" data-value="4">4</button><button class="key" data-value="5">5</button><button class="key" data-value="6">6</button><button class="key op" data-value="-">−</button>
+<button class="key" data-value="1">1</button><button class="key" data-value="2">2</button><button class="key" data-value="3">3</button><button class="key op" data-value="+">+</button>
+<button class="key wide" data-value="0">0</button><button class="key" data-value=".">.</button><button class="key equals" data-action="equals">=</button>
+<button class="key second wide" id="secondBtn">2nd MODE</button><button class="key op wide" data-action="sign">+/−</button>
+</div>
+<p class="hint">Tip: press <b>2nd MODE</b> to generate your one-time access code. The code changes each time you activate it.</p>
+</section>
+<section class="panel right">
+<div class="eyebrow">Your destination</div>
+<h2>Welcome to CalcPlay</h2>
+<p>Use the calculator normally, or unlock the game directory with the code generated by 2nd MODE.</p>
+<div class="locked" id="locked">
+<div class="lockicon">🔒</div><h3>Game library locked</h3><p>Press <b>2nd MODE</b> on the calculator. A code will appear there. Enter it below to open the game directory.</p>
+<div class="codebox"><input id="codeInput" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code" aria-label="Access code"><button class="primary" id="unlockBtn">Unlock</button></div>
+<div class="message" id="message" role="status"></div>
+</div>
+<div class="library" id="library">
+<div class="topline"><h2>Game library</h2><input class="search" id="search" placeholder="Search games or categories…" aria-label="Search games"></div>
+<div class="categories" id="categories"></div>
+<div class="games" id="games"></div>
+<div class="external"><h3>Explore larger game collections</h3><div class="portals">
+<a class="portal" href="https://poki.com/" target="_blank" rel="noopener">Poki ↗</a>
+<a class="portal" href="https://www.crazygames.com/" target="_blank" rel="noopener">CrazyGames ↗</a>
+<a class="portal" href="https://itch.io/games" target="_blank" rel="noopener">itch.io Games ↗</a>
+<a class="portal" href="https://www.y8.com/" target="_blank" rel="noopener">Y8 ↗</a>
+<a class="portal" href="https://www.coolmathgames.com/" target="_blank" rel="noopener">Coolmath Games ↗</a>
+</div><div class="notice">These are external websites. Availability depends on the device, region and network you use.</div></div>
+</div>
+<div class="foot">CalcPlay demo • External games are hosted by their respective publishers.</div>
+</section>
+</main>
+</div>
+<script>
+(() => {
+ const display=document.getElementById('display'), expr=document.getElementById('expr');
+ let current='0', previous='', justSolved=false, accessCode=null, secondTimer=null;
+ function render(){display.textContent=current;expr.textContent=previous;}
+ function append(v){
+   if(justSolved && /[0-9.]/.test(v)){current='0';previous='';}
+   justSolved=false;
+   if(v==='.' && current.split(/[+\-*/%]/).pop().includes('.'))return;
+   if(current==='0' && /[0-9]/.test(v))current=v;
+   else current+=v;
+   render();
+ }
+ function calculate(){
+   try{
+     const safe=current.replace(/×/g,'*').replace(/÷/g,'/');
+     if(!/^[0-9+\-*/%.()\s]+$/.test(safe))throw Error();
+     const result=Function('"use strict";return ('+safe+')')();
+     if(!Number.isFinite(result))throw Error();
+     previous=current+' =';current=String(Number(result.toPrecision(12)));justSolved=true;
+   }catch(e){previous='Invalid calculation';current='Error';justSolved=true;}
+   render();
+ }
+ document.getElementById('keys').addEventListener('click',e=>{
+   const b=e.target.closest('button');if(!b)return;
+   const a=b.dataset.action,v=b.dataset.value;
+   if(a==='clear'){current='0';previous='';justSolved=false;}
+   else if(a==='back'){current=current.length>1?current.slice(0,-1):'0';}
+   else if(a==='equals')calculate();
+   else if(a==='sign'){current=current.startsWith('-')?current.slice(1):'-'+current;}
+   else if(v)append(v);
+   render();
+ });
+ function generateCode(){
+   accessCode=String(Math.floor(100000+Math.random()*900000));
+   previous='2nd MODE — ACCESS CODE';
+   current=accessCode;justSolved=true;render();
+   document.getElementById('message').textContent='A new code was generated. Enter it to unlock.';
+   document.getElementById('codeInput').value='';
+   document.getElementById('codeInput').focus();
+ }
+ document.getElementById('secondBtn').addEventListener('click',generateCode);
+ function unlock(){
+   const entered=document.getElementById('codeInput').value.trim();
+   const msg=document.getElementById('message');
+   if(accessCode && entered===accessCode){
+     document.getElementById('locked').style.display='none';
+     document.getElementById('library').classList.add('show');
+     msg.textContent='';
+     renderGames();
+   }else{msg.textContent='That code does not match. Press 2nd MODE to generate a fresh code.';}
+ }
+ document.getElementById('unlockBtn').addEventListener('click',unlock);
+ document.getElementById('codeInput').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
+ const games=[
+  ['2048','🧩','Puzzle','https://play2048.co/'],['Hextris','⬡','Puzzle','https://hextris.io/'],['Little Alchemy 2','⚗️','Puzzle','https://littlealchemy2.com/'],['Sudoku','🔢','Puzzle','https://sudoku.com/'],['Chess','♟️','Strategy','https://www.chess.com/play/computer'],['Checkers','🔴','Strategy','https://www.coolmathgames.com/0-checkers'],['Solitaire','🃏','Card','https://www.solitr.com/'],['Minesweeper','💣','Puzzle','https://minesweeper.online/'],['Agar.io','🟢','Arcade','https://agar.io/'],['Slither.io','🐍','Arcade','https://slither.io/'],['Tetris','🟦','Arcade','https://tetris.com/play-tetris'],['Pac-Man','🟡','Arcade','https://www.google.com/search?q=google+pacman'],['Cookie Clicker','🍪','Idle','https://orteil.dashnet.org/cookieclicker/'],['Idle Breakout','🧱','Idle','https://www.coolmathgames.com/0-idle-breakout'],['Moto X3M','🏍️','Racing','https://www.coolmathgames.com/0-moto-x3m'],['Drift Hunters','🚗','Racing','https://www.drifthunters.com/'],['Geometry Dash Lite','🟪','Arcade','https://www.crazygames.com/game/geometry-dash'],['Paper.io 2','🗺️','Arcade','https://paper-io.com/'],['Wordle','🔤','Word','https://www.nytimes.com/games/wordle/index.html'],['Daily Crossword','📝','Word','https://www.boatloadpuzzles.com/playcrossword']]
+ const cats=['All','Arcade','Puzzle','Strategy','Racing','Idle','Card','Word'];let active='All';
+ const catBox=document.getElementById('categories');
+ cats.forEach(c=>{const b=document.createElement('button');b.className='chip'+(c==='All'?' active':'');b.textContent=c;b.addEventListener('click',()=>{active=c;catBox.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));renderGames();});catBox.appendChild(b);});
+ function renderGames(){
+   const q=document.getElementById('search').value.toLowerCase();
+   const root=document.getElementById('games');root.innerHTML='';
+   const filtered=games.filter(g=>(active==='All'||g[2]===active)&&(g[0]+' '+g[2]).toLowerCase().includes(q));
+   if(!filtered.length){root.textContent='No games match that search.';return;}
+   filtered.forEach(g=>{const card=document.createElement('div');card.className='game';const icon=document.createElement('span');icon.className='emoji';icon.textContent=g[1];const a=document.createElement('a');a.href=g[3];a.target='_blank';a.rel='noopener';const strong=document.createElement('strong');strong.textContent=g[0];const small=document.createElement('small');small.textContent=g[2]+' • Open game ↗';a.append(strong,small);card.append(icon,a);root.append(card);});
+ }
+ document.getElementById('search').addEventListener('input',renderGames);
+ render();
+})();
+</script>
+</body>
+</html>
